@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recon Test Bench</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f24; --muted: #5f6b7a; --line: #e2e6ea;
+    --accent: #2457c5; --good: #1d7a46; --bad: #b42318; --warn: #a15c00; --chip: #eef1f5;
+    --good-bg: #e7f5ec; --bad-bg: #fdecea; --warn-bg: #fff4e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --panel: #191d22; --ink: #e6e9ed; --muted: #97a1ad; --line: #2b3138;
+      --accent: #7aa2ff; --good: #5fd08f; --bad: #ff8a80; --warn: #f3b562; --chip: #232931;
+      --good-bg: #16301f; --bad-bg: #3a1b19; --warn-bg: #3a2b14;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+           display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  .sol { color: var(--muted); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+  main { padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  select, input, button { font: inherit; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+  input[type=number] { width: 80px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: wait; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .card .k { color: var(--muted); font-size: 12px; }
+  .card .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 14px; overflow-x: auto; }
+  .panel h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: var(--chip); }
+  .t-correct { background: var(--good-bg); color: var(--good); }
+  .t-wrong { background: var(--bad-bg); color: var(--bad); }
+  .t-missed { background: var(--warn-bg); color: var(--warn); }
+  .ok { color: var(--good); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: var(--chip); }
+  pre { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; color: var(--muted); }
+  .err { color: var(--bad); margin: 8px 0; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Recon test bench</h1>
+  <span class="sol" id="sol"></span>
+</header>
+<main>
+  <div class="bar">
+    <select id="ds" aria-label="Dataset"></select>
+    <button id="prev" aria-label="Previous world">◀</button>
+    <input id="idx" type="number" min="0" value="0" aria-label="World index">
+    <button id="next" aria-label="Next world">▶</button>
+    <button id="runOne" class="primary">Run world</button>
+    <button id="runAll">Run all worlds</button>
+    <label class="muted">Upload dataset <input id="file" type="file" accept=".json"></label>
+    <span id="status" class="muted"></span>
+  </div>
+  <div id="err" class="err"></div>
+  <div id="out"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (typeof n === "number" ? n.toLocaleString("en-IN") : n ?? "—");
+const short = (s) => (s ? String(s).slice(0, 14) : "∅ null");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let sizes = {};
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function busy(on, msg = "") {
+  for (const b of document.querySelectorAll("button")) b.disabled = on;
+  $("status").textContent = msg;
+}
+function cards(r) {
+  const items = [["Score", r.score.toFixed(2)], ["U (unresolved)", fmt(r.U)], ["W (4× wrong)", fmt(r.W)],
+    ["R (queries)", fmt(r.R)], ["V (eligible)", fmt(r.V)], ["Links", r.nlinks], ["Wrong links", r.nwrong],
+    ["Max call s", r.tmax.toFixed(3)]];
+  return `<div class="cards">${items.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}</div>`;
+}
+function lc(c) {
+  return `<div class="panel"><h2>Official local_check.py</h2><span class="${c.ok ? "ok" : "fail"}">${c.ok ? "PASS" : "FAIL"}</span>
+    <span class="muted">exit ${c.exit}</span><pre>${esc(c.tail.join("\n"))}</pre></div>`;
+}
+
+async function loadDatasets(select) {
+  const j = await api("/api/datasets");
+  $("sol").textContent = j.solution;
+  sizes = Object.fromEntries(j.datasets.map((d) => [d.name, d.n]));
+  $("ds").innerHTML = j.datasets.map((d) => `<option value="${esc(d.name)}">${esc(d.name)} (${d.n})</option>`).join("");
+  if (select) $("ds").value = select;
+  else if (sizes.training) $("ds").value = "training";
+}
+
+async function runOne() {
+  const ds = $("ds").value, i = Math.max(0, Math.min(+$("idx").value, sizes[ds] - 1));
+  $("idx").value = i; $("err").textContent = "";
+  busy(true, `running ${ds} #${i}…`);
+  try {
+    const r = await api(`/api/world?data=${encodeURIComponent(ds)}&i=${i}`);
+    const steps = r.steps.map((s, k) => `<tr><td>${k + 1}</td><td>${s.op}</td><td class="mono">${esc(s.payment_id || "")}</td>
+      <td class="mono">${s.op === "query" ? esc(short(s.answer)) : ""}</td><td class="num">${s.sec.toFixed(3)}</td></tr>`).join("");
+    const rows = r.rows.map((p) => `<tr>
+      <td><span class="tag t-${p.outcome}">${p.outcome.replace("_", " ")}</span></td>
+      <td class="mono" title="${esc(p.payment_id)}">${esc(short(p.payment_id))}</td>
+      <td>${esc(p.channel)}</td><td>${esc(p.sender)}</td><td class="num">${fmt(p.gross)}</td>
+      <td class="mono">${esc(short(p.truth))}</td><td class="mono">${p.linked ? esc(short(p.linked)) : "<span class=muted>suspense</span>"}</td>
+      <td class="mono">${esc(short(p.best))}</td><td class="num">${p.p_best.toFixed(3)}</td><td class="num">${p.p_null.toFixed(3)}</td>
+      <td class="num">${p.n_cand}</td><td>${p.queried ? "✓" : ""}</td></tr>`).join("");
+    $("out").innerHTML = `${cards(r)}${lc(r.local_check)}
+      <div class="panel"><h2>Steps</h2><table><thead><tr><th>#</th><th>Action</th><th>Payment</th><th>Verified answer</th><th class="num">sec</th></tr></thead><tbody>${steps}</tbody></table></div>
+      <div class="panel"><h2>Payments (problems first)</h2><table><thead><tr><th>Outcome</th><th>Payment</th><th>Channel</th><th>Sender</th>
+      <th class="num">Gross</th><th>Truth</th><th>Posted</th><th>Top option</th><th class="num">P(top)</th><th class="num">P(null)</th>
+      <th class="num">#cand</th><th>Queried</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    busy(false, `${ds} #${i} done`);
+  } catch (e) { $("err").textContent = e.message; busy(false); }
+}
+
+async function runAll() {
+  const ds = $("ds").value; $("err").textContent = "";
+  busy(true, `running all ${sizes[ds]} worlds of ${ds} + local_check…`);
+  try {
+    const r = await api(`/api/all?data=${encodeURIComponent(ds)}`);
+    const s = r.summary;
+    const head = cards({ score: s.mean, U: s.U, W: s.W, R: s.R, V: s.V, nlinks: s.nlinks, nwrong: s.nwrong, tmax: s.tmax })
+      .replace("Score</div>", "Mean score</div>");
+    const rows = r.worlds.map((w, i) => ({ ...w, i })).sort((a, b) => a.score - b.score).map((w) => `<tr class="click" data-i="${w.i}">
+      <td>${w.i}</td><td class="num">${w.score.toFixed(2)}</td><td class="num">${fmt(w.U)}</td><td class="num">${fmt(w.W)}</td>
+      <td class="num">${w.q}</td><td class="num">${w.nwrong}</td><td class="num">${w.nlinks}</td><td class="num">${w.tmax.toFixed(3)}</td></tr>`).join("");
+    $("out").innerHTML = `${head}<p class="muted">Min world score ${s.min}. Click a row to open that world.</p>${lc(r.local_check)}
+      <div class="panel"><h2>Worlds (worst first)</h2><table><thead><tr><th>#</th><th class="num">Score</th><th class="num">U</th><th class="num">W</th>
+      <th class="num">Queries</th><th class="num">Wrong</th><th class="num">Links</th><th class="num">Max s</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    for (const tr of document.querySelectorAll("tr.click")) tr.onclick = () => { $("idx").value = tr.dataset.i; runOne(); };
+    busy(false, `${ds}: ${sizes[ds]} worlds done`);
+  } catch (e) { $("err").textContent = e.message; busy(false); }
+}
+
+$("runOne").onclick = runOne;
+$("runAll").onclick = runAll;
+$("prev").onclick = () => { $("idx").value = Math.max(0, +$("idx").value - 1); runOne(); };
+$("next").onclick = () => { $("idx").value = Math.min(sizes[$("ds").value] - 1, +$("idx").value + 1); runOne(); };
+$("ds").onchange = () => { $("idx").value = 0; $("out").innerHTML = ""; };
+$("file").onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  $("err").textContent = ""; busy(true, `uploading ${f.name}…`);
+  try {
+    const j = await api("/api/upload", { method: "POST", headers: { "Content-Type": "application/json", "X-Filename": f.name }, body: await f.text() });
+    await loadDatasets(j.name); $("idx").value = 0; busy(false, `loaded ${j.name} (${j.n} worlds)`);
+  } catch (e) { $("err").textContent = e.message; busy(false); }
+  ev.target.value = "";
+};
+loadDatasets().catch((e) => { $("err").textContent = e.message; });
+</script>
+</body>
+</html>

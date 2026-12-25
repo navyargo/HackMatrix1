@@ -1,0 +1,34 @@
+mean 96.683
+WORLD 19 score=70.64 U=18000 W=72000 R=720 V=309000
+  WRONG pay_2328a16bb83cd0cc gross=18000 ch=wallet sender='Lotus TRDG' tax=4972 src_ref=INV-7471991 day=15 linked=inv_f9a9aa5e8fd4de87 truth=inv_a74756059a941b34
+    TRUTH inv_a74756059a941b34 post=0.008 prior=0.008 cust='Lotus 460a1' tax=9282 ref=INV-7471991 issued=13 gap=2 feats={'ref_eq': 1.0, 'erp_ref_other': 1.0, 'proc_ref_eq': 1.0, 'gap_in_0_3': 1.0}
+          inv_c3b9f0d8a5105b12 post=0.000 prior=0.002 cust='Lotus 460a1' tax=9923 ref=INV-7229332 issued=15 gap=0 feats={'ref_other_cand': 1.0, 'erp_ref_other': 1.0, 'gap_in_0_3': 1.0}
+    LINK  inv_f9a9aa5e8fd4de87 post=0.992 prior=0.990 cust='Lotus 460a1' tax=4972 ref=INV-4357947 issued=13 gap=2 feats={'tax_eq': 1.0, 'ref_other_cand': 1.0, 'erp_ref_eq': 1.0, 'doc_inactive_ref_eq': 1.0, 'doc_tax_eq': 2.0, 'gap_in_0_3': 1.0}
+    NULL post=0.000
+    doc processor_receipt/active ref=INV-7471991 tax=4972 tr=None manual=None ocr=None copies=2
+    doc erp_advice/active ref=INV-4357947 tax=4972 tr=False manual=True ocr=0.82 copies=1
+    doc bank_memo/superseded ref=INV-4357947 tax=4972 tr=False manual=False ocr=0.97 copies=2
+    same-family same-amount payments: [('pay_bc4f675d3b34a464', 'inv_c3b9f0d8a5105b12', 'inv_c3b9f0d8a5105b12')]
+  queried: [('pay_9e33c274835c2db4', 'inv_f774b0d700a0ff88'), ('pay_d2948ecb891d0170', 'inv_734b520a74d8434e'), ('pay_280c6f8be6d7e4b0', 'inv_dc8c58015031b769'), ('pay_8ed966f39639a544', 'inv_169ee58500132a7e')]
+WORLD 50 score=72.65 U=12000 W=48000 R=720 V=222000
+  WRONG pay_702bdf7349c01f56 gross=12000 ch=wallet sender='Harbor 4f413' tax=6717 src_ref=None day=9 linked=inv_c6a0a89674658657 truth=inv_a8dd525929ec03a0
+          inv_93d6f6a23afcbaa8 post=0.000 prior=0.017 cust='Harbor 4f413' tax=5570 ref=INV-5962689 issued=9 gap=0 feats={'ref_missing': 1.0, 'erp_ref_other': 1.0, 'name_eq': 1.0, 'gap_in_0_3': 1.0}
+    TRUTH inv_a8dd525929ec03a0 post=0.030 prior=0.030 cust='Harbor 4f413' tax=8318 ref=INV-9024480 issued=8 gap=1 feats={'ref_missing': 1.0, 'erp_ref_other': 1.0, 'name_eq': 1.0, 'gap_in_0_3': 1.0}
+    LINK  inv_c6a0a89674658657 post=0.964 prior=0.947 cust='Harbor 4f413' tax=6717 ref=INV-3499028 issued=10 gap=-1 feats={'tax_eq': 1.0, 'ref_missing': 1.0, 'erp_ref_eq': 1.0, 'doc_inactive_ref_eq': 1.0, 'doc_tax_eq': 2.0, 'name_eq': 1.0}
+    NULL post=0.006
+    doc processor_receipt/active ref=None tax=6717 tr=None manual=None ocr=None copies=2
+    doc erp_advice/active ref=INV-3499028 tax=6717 tr=False manual=False ocr=0.82 copies=1
+    doc bank_memo/superseded ref=INV-3499028 tax=6717 tr=False manual=True ocr=0.82 copies=2
+    same-family same-amount payments: [('pay_c141803ba68dd313', 'inv_93d6f6a23afcbaa8', 'inv_93d6f6a23afcbaa8')]
+  queried: [('pay_72d4139f7474a2a6', 'inv_30b5f673b373de7d'), ('pay_b53fbd83f81783d2', 'inv_124d660d4130edaa'), ('pay_1d3e29a5b9b345d6', 'inv_52ccadbd908b330d'), ('pay_c141803ba68dd313', 'inv_93d6f6a23afcbaa8')]
+WORLD 45 score=74.35 U=7500 W=30000 R=720 V=149000
+  WRONG pay_747d56e9c9da873f gross=7500 ch=card_settlement sender='Cedar 2983a' tax=3289 src_ref=INV-6289858 day=13 linked=inv_bebad7e589752d57 truth=inv_febac968a3c4bc88
+    LINK  inv_bebad7e589752d57 post=0.886 prior=0.867 cust='Cedar 2983a' tax=3289 ref=INV-6289858 issued=10 gap=3 feats={'tax_eq': 1.0, 'ref_eq': 1.0, 'erp_ref_other': 1.0, 'proc_ref_eq': 1.0, 'name_eq': 1.0, 'gap_in_0_3': 1.0}
+          inv_fa3618ca808d60e7 post=0.000 prior=0.021 cust='Cedar 2983a' tax=6222 ref=INV-2613281 issued=11 gap=2 feats={'ref_other_cand': 1.0, 'erp_ref_eq_tr': 1.0, 'doc_tax_eq': 1.0, 'name_eq': 1.0, 'gap_in_0_3': 1.0}
+    TRUTH inv_febac968a3c4bc88 post=0.109 prior=0.107 cust='Cedar 2983a' tax=2601 ref=INV-4854331 issued=12 gap=1 feats={'ref_other_cand': 1.0, 'erp_ref_other': 1.0, 'bank_ref_eq': 1.0, 'doc_tax_eq': 1.0, 'name_eq': 1.0, 'gap_in_0_3': 1.0}
+    NULL post=0.005
+    doc processor_receipt/active ref=INV-6289858 tax=3289 tr=None manual=None ocr=None copies=1
+    doc erp_advice/active ref=INV-2613281 tax=6222 tr=True manual=False ocr=0.62 copies=1
+    doc bank_memo/active ref=INV-4854331 tax=2601 tr=False manual=False ocr=0.82 copies=2
+    same-family same-amount payments: [('pay_27ead54a9d92bc77', 'inv_9d1988d64ff383f4', 'inv_9d1988d64ff383f4'), ('pay_b9b782631ba865d3', 'inv_06c107f02ab123cd', 'inv_06c107f02ab123cd'), ('pay_f1ccec9ec8585604', 'inv_fa3618ca808d60e7', 'inv_fa3618ca808d60e7')]
+  queried: [('pay_4f61c133ec0827fa', 'inv_61ba23f48e38ec7c'), ('pay_f1ccec9ec8585604', 'inv_fa3618ca808d60e7'), ('pay_9ab47ef5ad442e73', 'inv_9824873ea29709ff'), ('pay_b19821fc326be9e6', 'inv_5db911c0781831ce')]
